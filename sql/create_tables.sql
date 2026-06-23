@@ -1,0 +1,20 @@
+CREATE TABLE douyin_orders_raw (
+    main_order_id TEXT,
+    sub_order_id TEXT,
+    product_name TEXT,
+    product_id TEXT,
+    sku_id TEXT,
+    merchant_sku_code TEXT,
+    quantity INTEGER,
+    product_amount NUMERIC,
+    completed_at TIMESTAMP,
+    payable_amount NUMERIC,
+    total_discount NUMERIC,
+    platform_discount NUMERIC,
+    merchant_discount NUMERIC,
+    creator_discount NUMERIC,
+    merchant_price_adjustment NUMERIC,
+    payment_discount NUMERIC,
+    service_fee NUMERIC,
+    red_packet_deduction NUMERIC
+);
