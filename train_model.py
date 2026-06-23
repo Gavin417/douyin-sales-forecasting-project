@@ -1,4 +1,5 @@
 import pandas as pd
+import os
 import psycopg2
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
@@ -90,6 +91,74 @@ print("RMSE:", rmse)
 print("MAPE:", mape)
 print("MAE:", mae)
 print("Predictions:", predictions[:10])
+
+prediction_results = pd.DataFrame({
+    "actual_daily_quantity": y_test.values,
+    "predicted_daily_quantity": predictions
+})
+
+prediction_results["prediction_error"] = (
+    prediction_results["predicted_daily_quantity"]
+    - prediction_results["actual_daily_quantity"]
+)
+
+prediction_results["absolute_error"] = (
+    prediction_results["prediction_error"].abs()
+)
+
+prediction_results["percentage_error"] = (
+    prediction_results["absolute_error"]
+    / prediction_results["actual_daily_quantity"]
+) * 100
+
+os.makedirs("outputs/predictions", exist_ok=True)
+
+prediction_results.to_csv(
+    "outputs/predictions/december_2025_predictions.csv",
+    index=False
+)
+
+print("\nSaved prediction results to outputs/predictions/december_2025_predictions.csv")
+worst_predictions = prediction_results.sort_values(
+    by="absolute_error",
+    ascending=False
+).head(5)
+
+print("\nWorst-performing SKUs (Top 5 largest errors):")
+print(worst_predictions)
+model_comparison = pd.DataFrame({
+    "Model": [
+        "7-day average baseline",
+        "Linear Regression",
+        "XGBoost"
+    ],
+    "MAE": [
+        baseline_mae,
+        linear_mae,
+        mae
+    ],
+    "RMSE": [
+        baseline_rmse,
+        linear_rmse,
+        rmse
+    ],
+    "MAPE": [
+        baseline_mape,
+        linear_mape,
+        mape
+    ]
+})
+
+os.makedirs("outputs/model_metrics", exist_ok=True)
+
+model_comparison.to_csv(
+    "outputs/model_metrics/model_comparison.csv",
+    index=False
+)
+
+print("\nModel Comparison:")
+print(model_comparison)
+print("\nSaved model comparison to outputs/model_metrics/model_comparison.csv")
 
 last_row = X.iloc[-1:]
 
