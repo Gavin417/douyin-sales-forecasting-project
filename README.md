@@ -32,6 +32,9 @@ douyin-ml-project/
 │   ├── processed/
 │
 ├── sql/
+│   ├── create_tables.sql
+│   ├── daily_sku_sales.sql
+│   ├── business_queries.sql
 │
 ├── scripts/
 │
@@ -43,10 +46,12 @@ douyin-ml-project/
 │   ├── model_metrics/
 │
 ├── business_insights.md
+├── data_quality_report.md
+├── final_report.md
+├── requirements.txt
 ├── train_model.py
 ├── README.md
 └── .gitignore
-```
 
 ---
 
@@ -213,6 +218,14 @@ Includes:
 - absolute_error
 - percentage_error
 
+## Reports
+
+Project documentation:
+
+- `data_quality_report.md`
+- `business_insights.md`
+- `final_report.md`
+
 ---
 
 ## Business Insights
@@ -277,6 +290,12 @@ Weakest sales months:
 
 ## How to Run
 
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
 Activate environment:
 
 ```bash
@@ -294,6 +313,22 @@ Outputs will be saved under:
 ```text
 outputs/
 ```
+
+---
+
+## Project Deliverables
+
+This project includes:
+
+- README.md
+- requirements.txt
+- SQL scripts
+- Data quality report
+- Final report
+- Business insights report
+- Model outputs
+- Prediction CSV
+- Forecasting scripts
 
 ---
 
