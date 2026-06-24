@@ -52,6 +52,7 @@ douyin-ml-project/
 ├── train_model.py
 ├── README.md
 └── .gitignore
+```
 
 ---
 
