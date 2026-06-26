@@ -1,8 +1,8 @@
-venv/
+*_backup.py
+*_backup.sql
+*_old.py
 __pycache__/
-*.pyc
-.env
-*.csv
+venv/
+data/raw/
+data/processed/
 *.xlsx
-.DS_Store
-.ipynb_checkpoints/

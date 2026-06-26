@@ -1,6 +1,7 @@
 import pandas as pd
 import os
 import psycopg2
+import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
 from xgboost import XGBRegressor
@@ -24,18 +25,28 @@ df = df.dropna()
 
 # features and target
 X = df[[
-    'daily_revenue',
-    'total_orders',
     'month',
     'weekday',
     'is_weekend',
+    'is_618',
+    'is_618_peak',
+    'is_double11',
+    'is_double11_peak',
+    'is_double12',
+    'is_double12_peak',
+    'is_public_holiday',
+    'is_spring_festival_window',
+    'is_national_day_window',
+    'days_to_nearest_campaign',
     'lag_1',
     'lag_3',
     'lag_7',
     'lag_14',
     'rolling_mean_7',
     'rolling_mean_14',
-    'rolling_std_7'
+    'rolling_std_7',
+    'discount_rate_lag_1',
+    'avg_paid_price_lag_1'
 ]]
 y = df['daily_quantity']
 
@@ -93,6 +104,8 @@ print("MAE:", mae)
 print("Predictions:", predictions[:10])
 
 prediction_results = pd.DataFrame({
+    "sales_date": df.loc[y_test.index, "sales_date"].values,
+    "sku_id": df.loc[y_test.index, "sku_id"].values,
     "actual_daily_quantity": y_test.values,
     "predicted_daily_quantity": predictions
 })
@@ -114,11 +127,93 @@ prediction_results["percentage_error"] = (
 os.makedirs("outputs/predictions", exist_ok=True)
 
 prediction_results.to_csv(
-    "outputs/predictions/december_2025_predictions.csv",
+    "outputs/predictions/full_year_2025_predictions.csv",
     index=False
 )
 
-print("\nSaved prediction results to outputs/predictions/december_2025_predictions.csv")
+os.makedirs("outputs/charts", exist_ok=True)
+
+# 1. Scatter plot: actual vs predicted
+plt.figure(figsize=(7, 7))
+plt.scatter(
+    prediction_results["actual_daily_quantity"],
+    prediction_results["predicted_daily_quantity"],
+    alpha=0.5
+)
+
+max_value = max(
+    prediction_results["actual_daily_quantity"].max(),
+    prediction_results["predicted_daily_quantity"].max()
+)
+
+plt.plot([0, max_value], [0, max_value], linestyle="--", color="red")
+plt.title("Actual vs Predicted Daily SKU Sales")
+plt.xlabel("Actual Daily Quantity")
+plt.ylabel("Predicted Daily Quantity")
+plt.tight_layout()
+plt.savefig("outputs/charts/actual_vs_predicted_scatter.png", dpi=300)
+plt.close()
+
+# 2. Top 10 largest prediction errors
+top_errors = prediction_results.sort_values(
+    by="absolute_error",
+    ascending=False
+).head(10)
+
+plt.figure(figsize=(10, 6))
+plt.bar(
+    range(len(top_errors)),
+    top_errors["absolute_error"]
+)
+plt.xticks(
+    range(len(top_errors)),
+    top_errors["sku_id"].astype(str),
+    rotation=45,
+    ha="right"
+)
+plt.title("Top 10 SKU Prediction Errors")
+plt.xlabel("SKU ID")
+plt.ylabel("Absolute Error")
+plt.tight_layout()
+plt.savefig("outputs/charts/top_10_prediction_errors.png", dpi=300)
+plt.close()
+
+# 3. Time series for the SKU with the most December records
+top_sku = (
+    prediction_results["sku_id"]
+    .value_counts()
+    .idxmax()
+)
+
+sku_plot_df = prediction_results[
+    prediction_results["sku_id"] == top_sku
+].sort_values("sales_date")
+
+plt.figure(figsize=(12, 6))
+plt.plot(
+    sku_plot_df["sales_date"],
+    sku_plot_df["actual_daily_quantity"],
+    marker="o",
+    label="Actual"
+)
+plt.plot(
+    sku_plot_df["sales_date"],
+    sku_plot_df["predicted_daily_quantity"],
+    marker="o",
+    label="Predicted"
+)
+plt.title(f"Actual vs Predicted Daily Sales for SKU {top_sku}")
+plt.xlabel("Sales Date")
+plt.ylabel("Daily Quantity")
+plt.legend()
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig("outputs/charts/actual_vs_predicted_single_sku.png", dpi=300)
+plt.close()
+
+print("Saved updated charts to outputs/charts/")
+
+print("\nSaved prediction results to outputs/predictions/full_year_2025_predictions.csv")
 worst_predictions = prediction_results.sort_values(
     by="absolute_error",
     ascending=False
@@ -160,44 +255,3 @@ print("\nModel Comparison:")
 print(model_comparison)
 print("\nSaved model comparison to outputs/model_metrics/model_comparison.csv")
 
-last_row = X.iloc[-1:]
-
-future_pred = model.predict(last_row)
-
-print("Next day forecast:", future_pred)
-
-future_predictions = []
-
-last_lag_1 = X.iloc[-1]["lag_1"]
-last_lag_7 = X.iloc[-1]["lag_7"]
-last_rolling = X.iloc[-1]["rolling_mean_7"]
-
-for i in range(7):
-
-    future_X = pd.DataFrame({
-    	"daily_revenue": [X.iloc[-1]["daily_revenue"]],
-    	"total_orders": [X.iloc[-1]["total_orders"]],
-    	"month": [X.iloc[-1]["month"]],
-    	"weekday": [X.iloc[-1]["weekday"]],
-    	"is_weekend": [X.iloc[-1]["is_weekend"]],
-
-    	"lag_1": [last_lag_1],
-    	"lag_3": [last_lag_1],
-    	"lag_7": [last_lag_7],
-    	"lag_14": [last_lag_7],
-
-    "rolling_mean_7": [last_rolling],
-    "rolling_mean_14": [last_rolling],
-    "rolling_std_7": [X.iloc[-1]["rolling_std_7"]]
-})
-    pred = model.predict(future_X)[0]
-    future_predictions.append(pred)
-
-    # 更新下一轮输入（模拟未来滚动）
-    last_lag_7 = last_lag_1
-    last_lag_1 = pred
-    last_rolling = (last_rolling * 6 + pred) / 7
-
-print("Next 7 days forecast:")
-for idx, val in enumerate(future_predictions, 1):
-    print(f"Day +{idx}: {val:.2f}")
