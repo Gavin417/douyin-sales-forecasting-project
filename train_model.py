@@ -20,11 +20,16 @@ conn = psycopg2.connect(
 query = "SELECT * FROM forecast_features_v2;"
 df = pd.read_sql(query, conn)
 
+df['sales_date'] = pd.to_datetime(df['sales_date'])
+
 # remove null rows
 df = df.dropna()
 
+df['sku_id'] = df['sku_id'].astype('category').cat.codes
+
 # features and target
 X = df[[
+    'sku_id',
     'month',
     'weekday',
     'is_weekend',
@@ -38,6 +43,9 @@ X = df[[
     'is_spring_festival_window',
     'is_national_day_window',
     'days_to_nearest_campaign',
+    'days_from_618',
+    'days_from_double11',
+    'days_from_double12',
     'lag_1',
     'lag_3',
     'lag_7',
@@ -45,15 +53,28 @@ X = df[[
     'rolling_mean_7',
     'rolling_mean_14',
     'rolling_std_7',
+    'rolling_mean_3',
+    'rolling_std_3',
+    'rolling_max_7',
+    'rolling_min_7',
     'discount_rate_lag_1',
     'avg_paid_price_lag_1'
 ]]
 y = df['daily_quantity']
 
-# split
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, shuffle=False
-)
+# time-based split
+train_df = df[df['sales_date'] < '2025-11-01']
+val_df = df[(df['sales_date'] >= '2025-11-01') & (df['sales_date'] < '2025-12-01')]
+test_df = df[df['sales_date'] >= '2025-12-01']
+
+X_train = train_df[X.columns]
+y_train = train_df['daily_quantity']
+
+X_val = val_df[X.columns]
+y_val = val_df['daily_quantity']
+
+X_test = test_df[X.columns]
+y_test = test_df['daily_quantity']
 
 # Baseline Model
 baseline_pred = X_test["rolling_mean_7"]
@@ -61,10 +82,14 @@ baseline_pred = X_test["rolling_mean_7"]
 baseline_mae = mean_absolute_error(y_test, baseline_pred)
 baseline_rmse = mean_squared_error(y_test, baseline_pred) ** 0.5
 baseline_mape = (abs((y_test - baseline_pred) / y_test)).mean() * 100
+baseline_wape = (
+    abs(y_test - baseline_pred).sum() / y_test.sum()
+) * 100
 
 print("Baseline MAE:", baseline_mae)
 print("Baseline RMSE:", baseline_rmse)
 print("Baseline MAPE:", baseline_mape)
+print("Baseline WAPE:", baseline_wape)
 
 # Linear Regression Model
 linear_model = LinearRegression()
@@ -75,22 +100,37 @@ linear_pred = linear_model.predict(X_test)
 linear_mae = mean_absolute_error(y_test, linear_pred)
 linear_rmse = mean_squared_error(y_test, linear_pred) ** 0.5
 linear_mape = (abs((y_test - linear_pred) / y_test)).mean() * 100
+linear_wape = (
+    abs(y_test - linear_pred).sum() / y_test.sum()
+) * 100
 
 print("Linear Regression MAE:", linear_mae)
 print("Linear Regression RMSE:", linear_rmse)
 print("Linear Regression MAPE:", linear_mape)
 
 # model
-model = XGBRegressor(
-    n_estimators=100,
-    max_depth=3,
-    learning_rate=0.1
+xgb_model = XGBRegressor(
+    n_estimators=500,
+    max_depth=4,
+    learning_rate=0.03,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    reg_alpha=1,
+    reg_lambda=1,
+    objective='reg:squarederror',
+    random_state=42
 )
 
-model.fit(X_train, y_train)
+
+xgb_model.fit(
+    X_train,
+    y_train,
+    eval_set=[(X_val, y_val)],
+    verbose=False
+)
 
 # predict
-predictions = model.predict(X_test)
+predictions = xgb_model.predict(X_test)
 
 # evaluate
 mae = mean_absolute_error(y_test, predictions)
@@ -98,9 +138,14 @@ rmse = mean_squared_error(y_test, predictions) ** 0.5
 
 mape = (abs((y_test - predictions) / y_test)).mean() * 100
 
+wape = (
+    abs(y_test - predictions).sum() / y_test.sum()
+) * 100
+
 print("RMSE:", rmse)
 print("MAPE:", mape)
 print("MAE:", mae)
+print("WAPE:", wape)
 print("Predictions:", predictions[:10])
 
 prediction_results = pd.DataFrame({
@@ -149,6 +194,12 @@ max_value = max(
 plt.plot([0, max_value], [0, max_value], linestyle="--", color="red")
 plt.title("Actual vs Predicted Daily SKU Sales")
 plt.xlabel("Actual Daily Quantity")
+
+
+
+
+
+
 plt.ylabel("Predicted Daily Quantity")
 plt.tight_layout()
 plt.savefig("outputs/charts/actual_vs_predicted_scatter.png", dpi=300)

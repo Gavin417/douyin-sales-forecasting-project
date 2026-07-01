@@ -47,10 +47,16 @@ calendar_features AS (
             ABS(sales_date - DATE '2025-06-18'),
             ABS(sales_date - DATE '2025-11-11'),
             ABS(sales_date - DATE '2025-12-12')
-        ) AS days_to_nearest_campaign
-    FROM base
-),
-lag_features AS (
+        ) AS days_to_nearest_campaign,
+
+       (sales_date - DATE '2025-06-18') AS days_from_618,
+       (sales_date - DATE '2025-11-11') AS days_from_double11,
+       (sales_date - DATE '2025-12-12') AS days_from_double12
+
+       FROM base
+
+       ),
+    lag_features AS (
     SELECT
         *,
         LAG(daily_quantity, 1) OVER sku_window AS lag_1,
@@ -62,7 +68,7 @@ lag_features AS (
             ORDER BY sales_date
             ROWS BETWEEN 7 PRECEDING AND 1 PRECEDING
         ) AS rolling_mean_7,
-        AVG(daily_quantity) OVER (
+       AVG(daily_quantity) OVER (
             PARTITION BY sku_id
             ORDER BY sales_date
             ROWS BETWEEN 14 PRECEDING AND 1 PRECEDING
@@ -72,6 +78,29 @@ lag_features AS (
             ORDER BY sales_date
             ROWS BETWEEN 7 PRECEDING AND 1 PRECEDING
         ) AS rolling_std_7,
+        AVG(daily_quantity) OVER (
+            PARTITION BY sku_id
+    	    ORDER BY sales_date
+            ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING
+        ) AS rolling_mean_3,
+
+        STDDEV_SAMP(daily_quantity) OVER (
+            PARTITION BY sku_id
+            ORDER BY sales_date
+            ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING
+        ) AS rolling_std_3,
+
+        MAX(daily_quantity) OVER (
+            PARTITION BY sku_id
+            ORDER BY sales_date
+            ROWS BETWEEN 7 PRECEDING AND 1 PRECEDING
+        ) AS rolling_max_7,
+
+MIN(daily_quantity) OVER (
+    PARTITION BY sku_id
+    ORDER BY sales_date
+    ROWS BETWEEN 7 PRECEDING AND 1 PRECEDING
+         ) AS rolling_min_7,
         LAG(discount_rate, 1) OVER sku_window AS discount_rate_lag_1,
         LAG(avg_paid_price, 1) OVER sku_window AS avg_paid_price_lag_1
     FROM calendar_features
@@ -99,6 +128,9 @@ SELECT
     is_spring_festival_window,
     is_national_day_window,
     days_to_nearest_campaign,
+    days_from_618,
+    days_from_double11,
+    days_from_double12,
     lag_1,
     lag_3,
     lag_7,
@@ -106,6 +138,10 @@ SELECT
     rolling_mean_7,
     rolling_mean_14,
     rolling_std_7,
+    rolling_mean_3,
+    rolling_std_3,
+    rolling_max_7,
+    rolling_min_7,
     discount_rate_lag_1,
     avg_paid_price_lag_1
 FROM lag_features;
