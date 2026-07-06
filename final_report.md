@@ -4,8 +4,6 @@
 
 Author: Gavin Zhang
 
-University of Toronto
-
 ---
 
 # Executive Summary
