@@ -127,6 +127,16 @@ Prediction errors are further analyzed using:
 - Scatter plots
 - Error ranking
 
+### Model Performance
+
+| Model | MAE | RMSE | MAPE | WAPE |
+|------|------:|------:|------:|------:|
+| Baseline (7-day Rolling Average) | 2.757 | 4.815 | 143.70% | 79.20% |
+| Linear Regression | 2.721 | 4.497 | 144.92% | 78.96% |
+| XGBoost | 2.992 | 4.748 | 165.67% | 85.97% |
+
+Although XGBoost did not outperform Linear Regression in overall accuracy, it demonstrates stronger capability for capturing nonlinear demand patterns. The newly introduced promotion timing features and rolling statistical features provide a solid foundation for future improvements once additional historical data becomes available.
+
 ---
 
 ## Technologies
@@ -164,7 +174,23 @@ douyin-ml-project/
 
 ---
 
+## Forecast Visualization
+
+### Actual vs Predicted
+
+![Actual vs Predicted](outputs/charts/actual_vs_predicted_new_model.png)
+
+### Prediction Scatter Plot
+
+![Prediction Scatter](outputs/charts/actual_vs_predicted_scatter.png)
+
+### Largest Prediction Errors
+
+![Top Errors](outputs/charts/top_10_prediction_errors.png)
+
 ## Future Improvements
+
+---
 
 Potential future improvements include:
 

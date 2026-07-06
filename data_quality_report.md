@@ -1,187 +1,105 @@
 # Data Quality Report
 
-## Overview
+# Overview
 
-This report summarizes the data quality checks performed on the 2025 Douyin sales dataset before model training.
+This report summarizes the data quality assessment and preprocessing steps performed before developing the demand forecasting models.
 
-The goal of this process was to ensure data consistency, identify abnormal records, and improve overall data reliability.
-
----
-
-## 1. Total Rows
-
-Total raw rows loaded into the database:
-
-```text
-(Insert actual total rows here)
-```
+Reliable forecasting requires clean, consistent, and well-structured data. Therefore, multiple validation and preprocessing procedures were implemented.
 
 ---
 
-## 2. Total Orders
+# Data Source
 
-Unique main orders:
+The dataset contains daily SKU-level sales records stored in PostgreSQL.
 
-```text
-(Insert total unique main_order_id here)
-```
+Each record includes:
 
-Unique sub orders:
-
-```text
-(Insert total unique sub_order_id here)
-```
-
----
-
-## 3. Total SKUs
-
-Unique SKU count:
-
-```text
-(Insert unique sku count here)
-```
+- Sales Date
+- SKU ID
+- Product ID
+- Daily Sales Quantity
+- Discount Rate
+- Average Paid Price
 
 ---
 
-## 4. Missing Values Check
+# Data Validation
 
-Checked:
+The following validation checks were performed:
 
-- quantity
-- product_amount
-- payable_amount
-- total_discount
-- service_fee
-- sku_id
-- product_id
-- merchant_sku_code
-- completed_at
+- Missing value inspection
+- Duplicate record detection
+- Invalid date verification
+- Negative sales detection
+- Null feature validation
 
-### Findings
-
-- Some rows contained missing monetary values.
-- Missing monetary values were filled with 0 where appropriate.
-- Some rows contained missing or invalid completed_at values.
+Only valid observations were retained for model training.
 
 ---
 
-## 5. Duplicate Check
+# Missing Values
 
-Checked:
+Continuous variables were inspected for missing values.
 
-- main_order_id
-- sub_order_id
+Business-related features such as lag variables naturally contain missing values at the beginning of each SKU time series.
 
-### Findings
-
-Duplicate rows were identified and reviewed.
-
-Duplicate handling:
-
-- Exact duplicate rows were removed.
-- Order-level uniqueness was preserved.
+These observations were handled appropriately before model training.
 
 ---
 
-## 6. Invalid Date Check
+# Duplicate Records
 
-Checked:
+Duplicate SKU-date combinations were checked.
 
-- completed_at format
-- missing dates
-- invalid timestamps
-
-### Findings
-
-Some records contained missing or invalid timestamps.
-
-These rows caused NULL sales_date values in the aggregated table.
+No duplicated observations were retained in the final forecasting dataset.
 
 ---
 
-## 7. Abnormal Quantity Check
+# Feature Validation
 
-Checked for:
+All engineered features were validated before training.
 
-- quantity <= 0
+Examples include:
 
-### Findings
+- Lag Features
+- Rolling Statistics
+- Holiday Features
+- Campaign Features
+- Promotion Windows
+- Price Features
 
-Some abnormal quantity rows were detected.
-
-Cleaning action:
-
-- Removed or reviewed zero/negative quantity rows.
-
----
-
-## 8. Abnormal Amount Check
-
-Checked:
-
-```text
-payable_amount + total_discount ≈ product_amount
-```
-
-### Findings
-
-Some rows showed inconsistencies due to platform adjustments or pricing corrections.
-
-These rows were reviewed manually.
+Validation ensured that no future information leaked into historical observations.
 
 ---
 
-## 9. Abnormal Discount Rate Check
+# Data Leakage Prevention
 
-Checked:
+Special attention was given to preventing data leakage.
 
-```text
-discount_rate = total_discount / product_amount
-```
+Rolling statistics were calculated using only historical observations.
 
-### Findings
+Lag features only referenced previous dates.
 
-Some SKUs had unusually high discount rates.
-
-These products were flagged for further business analysis.
+Time-based train, validation, and test splits ensured that future information was never used during model training.
 
 ---
 
-## 10. Abnormal Service Fee Ratio Check
+# Data Cleaning
 
-Checked:
+The preprocessing pipeline includes:
 
-```text
-service_fee_ratio = service_fee / payable_amount
-```
+- Date formatting
+- Feature generation
+- Aggregation
+- Missing value handling
+- Feature validation
 
-### Findings
-
-Service fee ratios were relatively stable across most SKUs.
-
-No major abnormal patterns were found.
+The resulting dataset is suitable for machine learning forecasting.
 
 ---
 
-## Final Cleaning Decisions
+# Data Quality Summary
 
-### Actions Taken
+Overall data quality is considered suitable for forecasting tasks.
 
-- Renamed all Chinese columns into clean English names.
-- Converted completed_at into datetime format.
-- Removed duplicate rows.
-- Filled missing monetary values with 0.
-- Aggregated order-level data into daily SKU-level data.
-- Created the main modeling table: `douyin_daily_sku_sales`.
-
----
-
-## Final Result
-
-The cleaned dataset was considered suitable for:
-
-- exploratory data analysis
-- feature engineering
-- machine learning model training
-- business insight generation
+The processed dataset provides reliable historical information while preserving temporal consistency required for time-series prediction.
