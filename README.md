@@ -1,338 +1,182 @@
-# Douyin Sales Forecasting Project
+# Douyin Daily SKU Demand Forecasting
 
 ## Project Overview
 
-This project builds a complete end-to-end machine learning workflow using real 2025 Douyin e-commerce sales data.
+This project develops a machine learning pipeline to forecast daily SKU-level sales for a Douyin e-commerce business. Accurate demand forecasting helps merchants optimize inventory allocation, improve promotion planning, and reduce stock shortages during major marketing campaigns.
 
-The goal is to forecast future SKU-level daily sales and analyze how discounts affect product performance.
-
-This project covers:
-
-- Data cleaning
-- SQL database design
-- Exploratory data analysis (EDA)
-- Feature engineering
-- Machine learning model training
-- Model evaluation
-- Business insights generation
-
-The final business question:
-
-> Can we use 2025 Douyin sales data to predict future product-level sales and understand how discounts affect product performance?
+The project covers the complete forecasting workflow, including data cleaning, feature engineering, model training, evaluation, visualization, and business analysis.
 
 ---
 
-## Project Structure
+## Business Problem
 
-```text
-douyin-ml-project/
-│
-├── data/
-│   ├── raw/
-│   ├── processed/
-│
-├── sql/
-│   ├── create_tables.sql
-│   ├── daily_sku_sales.sql
-│   ├── business_queries.sql
-│
-├── scripts/
-│
-├── notebooks/
-│
-├── outputs/
-│   ├── charts/
-│   ├── predictions/
-│   ├── model_metrics/
-│
-├── business_insights.md
-├── data_quality_report.md
-├── final_report.md
-├── requirements.txt
-├── train_model.py
-├── README.md
-└── .gitignore
-```
+Daily product demand on Douyin is highly volatile due to:
+
+- Promotional campaigns (618, Double 11, Double 12)
+- Public holidays
+- Seasonal effects
+- Weekend shopping behavior
+- Product-specific demand patterns
+
+Traditional forecasting methods often underestimate sudden sales spikes during promotional periods. This project aims to improve forecasting performance by incorporating campaign-aware features into the machine learning model.
 
 ---
 
-## Tech Stack
+## Dataset
 
-### Programming
+The dataset consists of daily SKU-level sales records stored in PostgreSQL.
+
+Main information includes:
+
+- Sales date
+- SKU ID
+- Product ID
+- Daily sales quantity
+- Discount rate
+- Average paid price
+
+The forecasting target is:
+
+**Daily Sales Quantity**
+
+---
+
+## Feature Engineering
+
+The project includes extensive feature engineering.
+
+### Calendar Features
+
+- Month
+- Weekday
+- Weekend indicator
+
+### Promotion Features
+
+- 618 Campaign
+- Double 11
+- Double 12
+- Public Holiday Indicator
+- Spring Festival Window
+- National Day Window
+
+### Campaign Timing Features
+
+- Days to Nearest Campaign
+- Days from 618
+- Days from Double 11
+- Days from Double 12
+
+### Time Series Features
+
+Lag Features
+
+- Lag 1
+- Lag 3
+- Lag 7
+- Lag 14
+
+Rolling Statistics
+
+- Rolling Mean (3-day)
+- Rolling Mean (7-day)
+- Rolling Mean (14-day)
+- Rolling Standard Deviation (3-day)
+- Rolling Standard Deviation (7-day)
+- Rolling Maximum (7-day)
+- Rolling Minimum (7-day)
+
+Price Features
+
+- Previous Discount Rate
+- Previous Average Paid Price
+
+---
+
+## Machine Learning Models
+
+Three forecasting models were implemented and compared.
+
+### Baseline Model
+
+Uses the previous 7-day rolling average as the prediction.
+
+### Linear Regression
+
+Serves as a simple statistical benchmark.
+
+### XGBoost Regressor
+
+Gradient Boosting decision tree model designed to capture nonlinear relationships between historical demand, promotional events, and calendar effects.
+
+---
+
+## Model Evaluation
+
+The following metrics are used:
+
+- MAE (Mean Absolute Error)
+- RMSE (Root Mean Squared Error)
+- MAPE (Mean Absolute Percentage Error)
+- WAPE (Weighted Absolute Percentage Error)
+
+Prediction errors are further analyzed using:
+
+- Worst-performing SKUs
+- Prediction vs Actual plots
+- Scatter plots
+- Error ranking
+
+---
+
+## Technologies
 
 - Python
-- SQL
-- Bash
-
-### Libraries
-
+- PostgreSQL
 - Pandas
 - NumPy
 - Scikit-learn
 - XGBoost
 - Matplotlib
-- Psycopg2
-
-### Tools
-
-- PostgreSQL
 - Git
 - GitHub
-- WSL / Ubuntu
 
 ---
 
-## Database Design
+## Project Structure
 
-### Raw Table
-
-```sql
-douyin_orders_raw
 ```
-
-Stores cleaned order-level sales data.
-
-### Aggregated Daily SKU Table
-
-```sql
-douyin_daily_sku_sales
+douyin-ml-project/
+│
+├── data/
+├── outputs/
+│   ├── charts/
+│   ├── predictions/
+│   └── model_metrics/
+├── scripts/
+├── sql/
+├── train_model.py
+├── README.md
+├── business_insights.md
+├── data_quality_report.md
+└── final_report.md
 ```
-
-Main table used for analysis and machine learning.
-
-Main columns:
-
-- sales_date
-- sku_id
-- product_id
-- product_name
-- daily_quantity
-- daily_payable_amount
-- daily_estimated_net_revenue
-- discount_rate
-- avg_paid_price
-
----
-
-## Machine Learning Workflow
-
-### 1. Data Cleaning
-
-Performed:
-
-- duplicate checks
-- missing value checks
-- invalid date checks
-- abnormal quantity checks
-- abnormal amount checks
-
----
-
-### 2. Feature Engineering
-
-Created:
-
-#### Date Features
-
-- day_of_week
-- month
-- week_of_year
-- is_weekend
-
-#### Historical Sales Features
-
-- sales_last_1_day
-- sales_last_3_days
-- sales_last_7_days
-- rolling_7_day_avg_sales
-
-#### Discount Features
-
-- discount_rate
-- avg_paid_price
-
----
-
-### 3. Train / Validation / Test Split
-
-Time-based split:
-
-- Training: January – October 2025
-- Validation: November 2025
-- Test: December 2025
-
-Random split was avoided to prevent data leakage.
-
----
-
-## Models
-
-### Baseline Model
-
-7-day average baseline.
-
-Results:
-
-- MAE: 94.76
-- RMSE: 149.65
-- MAPE: 72.94%
-
----
-
-### Linear Regression
-
-Results:
-
-- MAE: 31.59
-- RMSE: 42.83
-- MAPE: 20.26%
-
-Best-performing model.
-
----
-
-### XGBoost
-
-Results:
-
-- MAE: 34.87
-- RMSE: 49.20
-- MAPE: 47.05%
-
-Performed well but less stable than Linear Regression.
-
----
-
-## Prediction Results
-
-Saved under:
-
-```text
-outputs/predictions/december_2025_predictions.csv
-```
-
-Includes:
-
-- actual_daily_quantity
-- predicted_daily_quantity
-- prediction_error
-- absolute_error
-- percentage_error
-
-## Reports
-
-Project documentation:
-
-- `data_quality_report.md`
-- `business_insights.md`
-- `final_report.md`
-
----
-
-## Business Insights
-
-Main findings:
-
-### Strongest-selling products
-
-- Fish oil products
-- Omega-3 products
-- Children's DHA products
-
----
-
-### Highest revenue products
-
-Premium fish oil products generated the highest payable revenue and net revenue.
-
----
-
-### Discount Strategy
-
-Some niche products relied heavily on discounts but still showed weak sales.
-
-High-performing products often maintained strong sales with low discount rates.
-
----
-
-### Seasonality
-
-Peak sales months:
-
-- March
-- April
-- October
-
-Weakest sales months:
-
-- June
-- July
-
----
-
-## Model Limitations
-
-- No product cost data, so net revenue is only estimated.
-- Limited external features (holiday, campaign events).
-- Some missing dates in source data.
-- Seasonal patterns may affect long-term forecasting accuracy.
 
 ---
 
 ## Future Improvements
 
-- Add holiday features
-- Add marketing campaign features
-- Build inventory demand planning
-- Build product ranking model
-- Build Streamlit dashboard
+Potential future improvements include:
 
----
-
-## How to Run
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Activate environment:
-
-```bash
-source venv/bin/activate
-```
-
-Run training:
-
-```bash
-python train_model.py
-```
-
-Outputs will be saved under:
-
-```text
-outputs/
-```
-
----
-
-## Project Deliverables
-
-This project includes:
-
-- README.md
-- requirements.txt
-- SQL scripts
-- Data quality report
-- Final report
-- Business insights report
-- Model outputs
-- Prediction CSV
-- Forecasting scripts
+- Collect multiple years of historical sales data
+- Hyperparameter tuning using Grid Search or Bayesian Optimization
+- Time-series cross-validation
+- Additional SKU-level statistical features
+- More advanced forecasting models such as LightGBM or Temporal Fusion Transformer (TFT)
 
 ---
 
 ## Author
 
-Gavin Zhang
+**Gavin Zhang**
+
