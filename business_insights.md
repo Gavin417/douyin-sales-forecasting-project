@@ -1,163 +1,97 @@
-Phase 9: Business Insights Report
-Douyin E-commerce Sales Analysis (2025)
+# Business Insights
 
-This section summarizes the key business insights generated from SQL analysis on the aggregated daily SKU sales dataset.
+# Project Objective
 
-Q1. What were the strongest-selling SKUs in 2025?
+The objective of this project is to improve SKU-level demand forecasting for Douyin e-commerce operations and support better business decisions.
 
-The strongest-selling SKUs in 2025 were primarily fish oil and omega-3 products, with the highest-selling SKU reaching 4,941 total units sold. Children's DHA products also ranked consistently among the top-selling products.
+---
 
-Key Findings
-Omega-3 and fish oil products dominated total sales volume.
-Children’s nutritional supplements showed strong demand.
-Sales concentration was spread across multiple high-performing SKUs rather than a single dominant product.
+# Key Findings
 
-Business Insight
-These results suggest that omega-3 supplements and children’s nutrition products were the company’s core demand drivers and should be prioritized for:
+## Promotional Campaigns
 
-inventory allocation
-product promotion
-supply chain planning
+Major promotional campaigns such as 618, Double 11 and Double 12 generate the largest demand spikes.
 
-Q2. Which SKUs generated the highest payable amount?
+Forecasting accuracy during these periods is significantly more important than during normal days because inventory shortages are more costly.
 
-The SKU with the highest payable amount generated approximately 1.79 million in total payable revenue. Most of the top revenue-generating SKUs were premium fish oil products.
+---
 
-Key Findings
-High-sales products were also high-revenue products.
-Premium omega-3 products contributed the largest gross revenue.
-Children’s products sold well but generated lower revenue per unit.
+## Holiday Effects
 
-Business Insight
-This indicates that premium fish oil products were not only high in demand but also had strong monetization ability, making them the company’s most valuable revenue-driving products.
+Holiday periods introduce additional demand volatility.
 
-Q3. Which SKUs generated the highest estimated net revenue?
+Adding holiday-related features allows the model to better distinguish normal demand from event-driven demand.
 
-The ranking of estimated net revenue was almost identical to the payable amount ranking.
+---
 
-Key Findings
-Service fee impact across products was relatively stable.
-Fish oil products remained the most profitable product category.
-Net revenue structure was highly concentrated in premium omega-3 products.
+## Short-term Sales Momentum
 
-Business Insight
-This confirms that fish oil products were the company’s strongest profit-driving category, even after accounting for platform costs.
+Recent sales history provides strong predictive power.
 
-Q4. Which SKUs relied heavily on discounts?
+Short-term rolling statistics outperform long historical averages when capturing sudden demand changes.
 
-Products with the highest average discount rates were mainly:
+---
 
-enzyme gummies
-collagen powder
-sleep supplements
-niche vitamin products
+## Inventory Planning
 
-These products were not among the strongest-selling SKUs.
+More accurate forecasts help reduce:
 
-Key Findings
-High-discount products were mostly niche categories.
-Heavy promotions did not necessarily create strong demand.
-Some weaker-performing SKUs relied significantly on discounting.
+- Stock shortages
+- Overstock inventory
+- Emergency replenishment costs
 
-Business Insight
-This suggests that discounts were being used to stimulate demand for weaker products, but promotions alone were insufficient for building sustainable product performance.
+This improves overall inventory efficiency.
 
-Q5. Which SKUs performed well even with low discount rates?
+---
 
-Several SKUs achieved strong sales despite maintaining low discount rates (0%–8%), including:
+## Promotion Planning
 
-CoQ10 supplements
-premium omega-3 products
-vitamin C products
-sleep supplements
+Demand forecasts allow marketing teams to estimate expected sales before campaigns begin.
 
-Key Findings
-These products sold strongly with minimal promotional support.
-Some products maintained strong sales at almost full price.
-Product demand appeared stable and organic.
+This supports:
 
-Business Insight
-These products demonstrated strong organic demand, better pricing power, and lower promotional dependency, making them strong candidates for long-term product strategy.
+- Inventory allocation
+- Budget planning
+- Promotion scheduling
 
-Q6. Which months had the strongest sales?
+---
 
-The strongest-performing months were:
+## Product Performance Monitoring
 
-Month	Total Units Sold
-March	17,602
-April	14,985
-October	13,453
+Prediction errors can be monitored continuously.
 
-The weakest-performing month was:
+Large forecasting errors often indicate:
 
-Month	Total Units Sold
-July	4,403
-Key Findings
-Strong seasonal peaks occurred in early spring and early Q4.
-Summer months showed weaker sales performance.
-A large number of rows contained missing sales dates, indicating data quality issues.
+- Unexpected customer behavior
+- Promotion anomalies
+- Data quality issues
 
-Business Insight
-Sales showed clear seasonality. This suggests:
+These SKUs should receive additional business attention.
 
-inventory should be prepared before March and October
-promotional campaigns should be concentrated in summer
-seasonal demand patterns should guide supply planning
-Overall Business Conclusion
+---
 
-The overall analysis shows that:
+# Business Recommendations
 
-1. Fish oil and omega-3 products dominated the business
+Based on this project, the following recommendations are proposed:
 
-They consistently ranked highest in:
+1. Increase inventory before major campaigns.
 
-sales volume
-payable revenue
-net revenue
+2. Continue collecting historical sales data for multiple years.
 
-This makes them the company’s most important product category.
+3. Incorporate additional SKU attributes such as product category and brand.
 
-2. Children’s nutrition products showed strong and stable demand
+4. Continuously retrain forecasting models as new data becomes available.
 
-These products repeatedly appeared among the top-selling SKUs, indicating strong and consistent market demand.
+5. Use forecasting results to support procurement and marketing decisions.
 
-3. Premium products maintained strong performance without heavy discounts
+---
 
-Products such as omega-3, CoQ10, and vitamin C showed strong organic demand and pricing power.
+# Expected Business Value
 
-4. Niche products relied more heavily on promotions
+A more accurate forecasting system can help:
 
-Products with high discount rates did not necessarily perform strongly, indicating lower promotion efficiency.
-
-5. Sales showed clear seasonal patterns
-
-Peak demand was concentrated in:
-
-March
-April
-October
-
-while:
-
-June
-July
-
-were weaker months.
-
-Strategic Recommendations
-
-Based on this analysis, future business strategy should focus on:
-
-Inventory Strategy
-Prioritize stock allocation for fish oil and omega-3 products
-Prepare inventory ahead of peak seasons
-Product Strategy
-Expand children’s supplement product lines
-Strengthen premium product positioning
-Promotion Strategy
-Reduce excessive discounting on weak-performing SKUs
-Use targeted summer promotions to improve off-season sales
-Revenue Strategy
-Focus on high-margin, low-discount products
-Improve profitability through better product mix optimization
-0
+- Reduce stock shortages
+- Improve inventory turnover
+- Increase customer satisfaction
+- Lower inventory costs
+- Support data-driven decision making
