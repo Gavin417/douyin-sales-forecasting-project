@@ -1,208 +1,282 @@
-# Final Report: Douyin Sales Forecasting & Discount Analysis
+# Final Project Report
 
-## 1. Project Objective
+# Douyin Daily SKU Demand Forecasting
 
-The goal of this project was to build a complete end-to-end machine learning workflow using 2025 Douyin e-commerce sales data.
+Author: Gavin Zhang
 
-The main business objective was:
-
-- predict future SKU-level daily sales
-- analyze discount effectiveness
-- understand product performance trends
-
-The core business question:
-
-> Can we use 2025 Douyin sales data to forecast product sales and understand how discounts affect performance?
+University of Toronto
 
 ---
 
-## 2. Data Overview
+# Executive Summary
 
-The dataset contains order-level sales records including:
+This project develops an end-to-end machine learning forecasting pipeline to predict daily SKU-level sales for a Douyin e-commerce business. The objective is to improve demand forecasting accuracy by incorporating historical sales information, promotional campaigns, holiday effects, and rolling statistical features into machine learning models.
 
-- order IDs
-- SKU IDs
-- product names
-- quantity
-- product amount
-- payable amount
-- discount amounts
-- service fees
-- order completion time
+Three forecasting models were implemented and compared:
 
-Main prediction target:
+- Baseline Forecast
+- Linear Regression
+- XGBoost Regressor
 
-```text
-daily_quantity
-```
-
-The raw table:
-
-```text
-douyin_orders_raw
-```
-
-The aggregated modeling table:
-
-```text
-douyin_daily_sku_sales
-```
+In addition to model development, the project includes data preprocessing, feature engineering, prediction visualization, and business-oriented error analysis.
 
 ---
 
-## 3. Data Cleaning Process
+# Business Problem
 
-Data cleaning included:
+Demand forecasting plays an important role in inventory management, procurement planning, and promotional decision making.
 
-- duplicate checks
-- missing value checks
-- invalid date checks
-- abnormal quantity checks
-- abnormal amount checks
+Daily product demand on Douyin is highly volatile because of:
 
-Cleaning actions:
+- Large promotional campaigns (618, Double 11, Double 12)
+- Public holidays
+- Seasonal shopping behavior
+- Weekend purchasing patterns
+- Product-specific demand differences
 
-- renamed Chinese columns into English
-- converted datetime fields
-- filled missing money values with 0
-- removed duplicate rows
-- created daily SKU-level aggregation
+Traditional forecasting methods often underestimate sudden sales spikes during promotional events. Therefore, a forecasting model that incorporates business-specific features is required.
 
 ---
 
-## 4. EDA Findings
+# Dataset Description
 
-Main EDA findings:
+The dataset consists of daily SKU-level transaction records stored in PostgreSQL.
 
-### Sales Trend
+Each observation represents one SKU on one day.
 
-- clear seasonality exists
-- strongest sales months were March, April, and October
-- weakest sales months were June and July
+Main variables include:
 
-### Product Performance
+- Sales Date
+- SKU ID
+- Product ID
+- Daily Sales Quantity
+- Discount Rate
+- Average Paid Price
 
-- fish oil and omega-3 products dominated sales
-- children’s DHA products performed strongly
+Target Variable:
 
-### Discount Analysis
-
-- niche products relied heavily on discounts
-- high-performing products often had low discount dependency
-
----
-
-## 5. Feature Engineering
-
-Created features included:
-
-### Date Features
-
-- day_of_week
-- month
-- week_of_year
-- is_weekend
-
-### Sales History Features
-
-- sales_last_1_day
-- sales_last_3_days
-- sales_last_7_days
-- rolling_7_day_avg_sales
-
-### Pricing Features
-
-- avg_paid_price
-- discount_rate
-- service_fee_rate
-
-These features were designed to capture:
-
-- seasonality
-- short-term momentum
-- pricing behavior
+**Daily Sales Quantity**
 
 ---
 
-## 6. Model Comparison
+# Data Preprocessing
 
-Three models were trained:
+The preprocessing pipeline includes:
 
-### Baseline Model
+- Missing value inspection
+- Duplicate record validation
+- Date formatting
+- SKU-level aggregation
+- Feature table generation using PostgreSQL
+- Time-series ordering
 
-Results:
+Instead of randomly splitting observations, the dataset is divided chronologically into:
 
-- MAE: 94.76
-- RMSE: 149.65
-- MAPE: 72.94%
+- Training Set
+- Validation Set
+- Test Set
 
----
-
-### Linear Regression
-
-Results:
-
-- MAE: 31.59
-- RMSE: 42.83
-- MAPE: 20.26%
-
-Best-performing model.
+This better reflects real-world forecasting scenarios.
 
 ---
 
-### XGBoost
+# Feature Engineering
 
-Results:
+Feature engineering is the most important component of this project.
 
-- MAE: 34.87
-- RMSE: 49.20
-- MAPE: 47.05%
+## Calendar Features
 
-Strong model but less stable than Linear Regression.
+- Month
+- Weekday
+- Weekend indicator
+
+## Holiday Features
+
+- Public Holiday
+- Spring Festival
+- National Day
+
+## Promotion Features
+
+- 618
+- Double 11
+- Double 12
+- Promotion windows
+
+## Campaign Timing Features
+
+Instead of simply indicating whether a campaign occurs, additional timing features were introduced:
+
+- Days to nearest campaign
+- Days from 618
+- Days from Double 11
+- Days from Double 12
+
+These features allow the model to learn demand growth before campaigns and demand decay after campaigns.
+
+## Lag Features
+
+Historical sales information was incorporated using:
+
+- Lag 1
+- Lag 3
+- Lag 7
+- Lag 14
+
+## Rolling Statistics
+
+Multiple rolling statistics were constructed:
+
+- Rolling Mean (3-day)
+- Rolling Mean (7-day)
+- Rolling Mean (14-day)
+- Rolling Standard Deviation (3-day)
+- Rolling Standard Deviation (7-day)
+- Rolling Maximum (7-day)
+- Rolling Minimum (7-day)
+
+These features capture both short-term demand fluctuations and long-term sales trends.
+
+## Price Features
+
+Additional business-related variables include:
+
+- Previous Discount Rate
+- Previous Average Paid Price
 
 ---
 
-## 7. Business Insights
+# Machine Learning Models
 
-Main business insights:
+Three forecasting approaches were evaluated.
 
-- fish oil products are the company’s strongest product category
-- children’s nutrition products show stable demand
-- premium products perform well with low discounts
-- niche products depend heavily on promotions
-- sales have clear seasonal peaks
+## Baseline Model
 
----
+Uses the previous 7-day rolling average as the prediction.
 
-## 8. Model Limitations
+This provides a simple benchmark.
 
-Current limitations:
+## Linear Regression
 
-- no product cost data
-- no holiday/event features
-- missing sales dates in source data
-- no inventory stockout information
-- limited external market features
+A statistical model used as a baseline machine learning algorithm.
 
-These factors may affect prediction accuracy.
+Advantages:
 
----
+- Easy to interpret
+- Fast to train
+- Good baseline performance
 
-## 9. Next Steps
+## XGBoost
 
-Possible future improvements:
+Gradient Boosting Decision Trees were used to capture nonlinear relationships between:
 
-- add holiday features
-- add marketing event features
-- build inventory planning model
-- build product ranking model
-- build Streamlit dashboard
-- improve XGBoost with hyperparameter tuning
+- Historical demand
+- Promotional campaigns
+- Holiday effects
+- Pricing information
+- Rolling statistics
 
 ---
 
-## Conclusion
+# Model Evaluation
 
-This project successfully built a full machine learning pipeline from raw business data to predictive modeling and business analysis.
+Models were evaluated using multiple forecasting metrics.
 
-The final output provides both forecasting ability and business decision support, helping the company better understand product performance, discount strategy, and future demand planning.
+Evaluation Metrics:
+
+- Mean Absolute Error (MAE)
+- Root Mean Squared Error (RMSE)
+- Mean Absolute Percentage Error (MAPE)
+- Weighted Absolute Percentage Error (WAPE)
+
+Using multiple metrics provides a more comprehensive evaluation of forecasting performance.
+
+---
+
+# Prediction Visualization
+
+Several visualization tools were developed to assess forecasting quality.
+
+Generated charts include:
+
+- Actual vs Predicted Time Series
+- Actual vs Predicted Scatter Plot
+- Single SKU Forecast
+- Top Prediction Errors
+
+These visualizations help identify systematic forecasting errors.
+
+---
+
+# Error Analysis
+
+Prediction errors were analyzed to identify model weaknesses.
+
+Main observations include:
+
+- Promotional spikes remain difficult to predict.
+- Extremely low-volume SKUs inflate MAPE.
+- Short-term rolling statistics improve local demand estimation.
+- Campaign timing features improve promotional trend learning.
+
+Worst-performing SKUs were automatically identified for further business investigation.
+
+---
+
+# Business Insights
+
+Several business insights were obtained.
+
+### Promotion Effects
+
+Sales increase significantly during major campaigns such as 618 and Double 11.
+
+### Holiday Demand
+
+Holiday periods introduce additional volatility that cannot be captured by historical averages alone.
+
+### Short-Term Momentum
+
+Recent sales behavior provides stronger predictive power than long historical averages.
+
+### Inventory Planning
+
+Improved forecasting accuracy can reduce stock shortages during promotional periods while avoiding unnecessary inventory accumulation.
+
+---
+
+# Limitations
+
+Current limitations include:
+
+- Only one year of historical data
+- Limited promotional events available for learning
+- Limited SKU attributes
+- Extreme demand spikes remain challenging
+
+These limitations restrict the ability of the model to fully learn long-term promotional patterns.
+
+---
+
+# Future Improvements
+
+Potential improvements include:
+
+- Multiple years of historical sales data
+- Hyperparameter optimization
+- Time-series cross validation
+- SKU-level statistical profiling
+- Advanced forecasting models (LightGBM, CatBoost, TFT)
+- Sample weighting for promotional periods
+
+---
+
+# Conclusion
+
+This project successfully develops an end-to-end demand forecasting pipeline for Douyin daily SKU sales.
+
+Compared with a simple baseline forecasting approach, the project incorporates extensive feature engineering, business-specific promotional knowledge, rolling statistical features, and machine learning models to improve forecasting performance.
+
+Beyond predictive accuracy, the project demonstrates a complete industrial forecasting workflow including data preprocessing, feature engineering, model evaluation, visualization, and business interpretation.
+
+The project serves as a practical example of applying machine learning techniques to real-world e-commerce demand forecasting.
